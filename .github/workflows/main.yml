@@ -33,15 +33,6 @@ jobs:
       # что нужно проверить файлы только в папке backend/
       run: python -m flake8 backend/
 
-    - name: Notify Telegram about successful deploy
-      if: success()
-      uses: appleboy/telegram-action@v1
-      with:
-        to: ${{ secrets.TELEGRAM_CHAT_ID }}
-        token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-        message: |
-            Деплой прошёл успешно ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-
   build_and_push_to_docker_hub:
     name: Push Docker image to DockerHub
     runs-on: ubuntu-latest
@@ -151,6 +142,40 @@ jobs:
           # Выполняет миграции и сбор статики
           sudo docker compose -f docker-compose.production.yml exec backend python manage.py migrate
           sudo docker compose -f docker-compose.production.yml exec backend python manage.py collectstatic --noinput
+
+  auto_tests:
+    runs-on: ubuntu-latest
+    needs: 
+      # Дождёмся деплоя
+      - deploy
+    steps:
+    - name: Executing remote ssh commands to run auto tests
+      uses: appleboy/ssh-action@master
+      with:
+        host: ${{ secrets.HOST }}
+        username: ${{ secrets.USER }}
+        key: ${{ secrets.SSH_KEY }}
+        passphrase: ${{ secrets.SSH_PASSPHRASE }}
+        # Параметр script передаёт в action appleboy/ssh-action команды,
+        # которые нужно выполнить на сервере, 
+        # с которым установлено соединение:
+        script: |
+          cd /home/ubuntu/kittygram
           # Выполняем автотесты для бекенда и фронтенда
           sudo docker compose -f docker-compose.production.yml exec backend pytest tests/ -v
           sudo docker compose -f docker-compose.production.yml exec frontend npm test --watchAll=false
+    
+  telegram-notify:
+    runs-on: ubuntu-latest
+    needs: 
+      # Дождёмся деплоя
+      - auto_tests
+    steps:
+      - name: Notify Telegram about successful deploy
+        if: success()
+        uses: appleboy/telegram-action@v1
+        with:
+          to: ${{ secrets.TELEGRAM_CHAT_ID }}
+          token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          message: |
+              Деплой прошёл успешно ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
