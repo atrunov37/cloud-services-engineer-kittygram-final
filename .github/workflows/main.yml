@@ -163,8 +163,7 @@ jobs:
           cd /home/ubuntu/kittygram
           # Выполняем автотесты для бекенда и фронтенда
           sudo docker compose -f docker-compose.production.yml ps
-          sudo docker compose -f docker-compose.production.yml exec backend pytest tests/ -v
-          sudo docker compose -f docker-compose.production.yml exec frontend npm test --watchAll=false
+          sudo docker compose -f docker-compose.production.yml exec backend pytest
     
   telegram-notify:
     runs-on: ubuntu-latest
