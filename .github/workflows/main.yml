@@ -165,6 +165,8 @@ jobs:
           pip install pytest pytest-django
 
     - name: Run autotests
+      env:
+        DJANGO_SECRET_KEY: 'autotests-key'
       run: pytest tests/ -v
     
   telegram-notify:
