@@ -21,7 +21,7 @@ services:
     depends_on:
       - db
     volumes:
-      - media:/media
+      - media:/app/media
       - backend_static:/app/collected_static
   frontend:
     env_file: .env
@@ -39,5 +39,5 @@ services:
       - frontend
     volumes:
       - static:/static
-      - media:/media
+      - media:/app/media
       - backend_static:/backend_static
