@@ -3,7 +3,7 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = os.environ["DJANGO_SECRET_KEY", "secret-key"]
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "secret-key")
 
 DEBUG = True
 
