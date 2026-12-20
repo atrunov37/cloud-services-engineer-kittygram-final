@@ -21,7 +21,7 @@ services:
     depends_on:
       - db
     volumes:
-      - media:/media
+      - media:/app/media
       - backend_static:/app/collected_static
   frontend:
     env_file: .env
@@ -33,11 +33,11 @@ services:
     build: ./nginx/
     env_file: .env
     ports:
-      - 9000:80
+      - 80:80
     depends_on:
       - backend
       - frontend
     volumes:
       - static:/static
-      - media:/media
+      - media:/app/media
       - backend_static:/backend_static
